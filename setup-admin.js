@@ -1,0 +1,4 @@
+const fs=require("fs"),readline=require("readline"),bcrypt=require("bcryptjs");
+const rl=readline.createInterface({input:process.stdin,output:process.stdout});
+const ask=q=>new Promise(resolve=>rl.question(q,resolve));
+(async()=>{const username=(await ask("Usuario administrador [Pedidos2026]: ")).trim()||"Pedidos2026";const password=await ask("Contraseña del administrador: ");if(password.length<12){console.error("Usa una contraseña de al menos 12 caracteres.");rl.close();process.exit(1);}const hash=await bcrypt.hash(password,12),secret=require("crypto").randomBytes(48).toString("hex");const env=["PORT=3000","NODE_ENV=production",`SESSION_SECRET=${secret}`,`ADMIN_USERNAME=${username}`,`ADMIN_PASSWORD_HASH=${hash}`,"WHATSAPP_NUMBER=50558259705",""].join("\n");fs.writeFileSync(".env",env,{mode:0o600});console.log("Configuración privada guardada en .env. No compartas ese archivo.");rl.close();})();
